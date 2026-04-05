@@ -1,0 +1,42 @@
+# Banco + API: docker compose up --build
+# Só PostgreSQL: docker compose up -d postgres
+# Host 5433 -> container 5432 (evita conflito com Postgres local na 5432). Dentro da rede Docker o app usa postgres:5432.
+# Spring rodando na máquina: jdbc:postgresql://localhost:5433/plataform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: plataform-postgres
+    environment:
+      POSTGRES_DB: plataform
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "123456"
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d plataform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: plataform-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/plataform
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: "123456"
+      SECURITY_TOKEN_SECRET: JAVA_SECRET_@1234#
+      SECURITY_TOKEN_EXPIRATION_MS: "3600000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

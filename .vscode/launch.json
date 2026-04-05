@@ -1,0 +1,21 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "java",
+			"name": "PlataformApplication (dev)",
+			"request": "launch",
+			"mainClass": "com.coreflux.plataform.PlataformApplication",
+			"projectName": "plataform",
+			"vmArgs": "-Dspring.profiles.active=dev"
+		},
+		{
+			"type": "java",
+			"name": "PlataformApplication (test)",
+			"request": "launch",
+			"mainClass": "com.coreflux.plataform.PlataformApplication",
+			"projectName": "plataform",
+			"vmArgs": "-Dspring.profiles.active=test"
+		}
+	]
+}
